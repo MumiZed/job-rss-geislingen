@@ -1,0 +1,99 @@
+{
+  "feed_title": "Kommunale Verwaltungsstellen A8/A9 – 50 km um Geislingen an der Steige",
+  "feed_description": "Aktuelle Stellen in der kommunalen Sachbearbeitung und Verwaltung mit ausdrücklich genannter Besoldungsgruppe A8 oder A9 bei Städten, Gemeinden, Landkreisen und vergleichbaren kommunalen Arbeitgebern im Umkreis von 50 km um Geislingen an der Steige. Abgelaufene Bewerbungsfristen werden entfernt.",
+  "base_location": "Geislingen an der Steige",
+  "radius_km": 50,
+  "search_queries": [
+    "Sachbearbeiter Stadt",
+    "Sachbearbeiter Stadtverwaltung",
+    "Sachbearbeiter Gemeinde",
+    "Sachbearbeiter Gemeindeverwaltung",
+    "Sachbearbeiter Landkreis",
+    "Sachbearbeiter Landratsamt",
+    "Sachbearbeiter Kommunalverwaltung",
+    "Sachbearbeiter Verwaltungsgemeinschaft",
+    "Sachbearbeiter Gemeindeverwaltungsverband",
+    "Sachbearbeiter Zweckverband",
+    "Sachbearbeitung Stadt",
+    "Sachbearbeitung Gemeinde",
+    "Sachbearbeitung Landkreis",
+    "Sachbearbeitung Landratsamt",
+    "Verwaltungsfachangestellte Stadt",
+    "Verwaltungsfachangestellte Gemeinde",
+    "Verwaltungsfachangestellte Landkreis",
+    "Verwaltungsfachangestellte Landratsamt",
+    "Mitarbeiter Verwaltung Stadt",
+    "Mitarbeiter Verwaltung Gemeinde",
+    "Mitarbeiter Verwaltung Landkreis",
+    "Mitarbeiter Verwaltung Landratsamt",
+    "Leistungssachbearbeitung Stadt",
+    "Leistungssachbearbeitung Gemeinde",
+    "Leistungssachbearbeitung Landkreis",
+    "Leistungssachbearbeitung Landratsamt"
+  ],
+  "title_patterns": [
+    "sachbearbeit",
+    "verwaltungsfachangestellt",
+    "leistungssachbearbeit",
+    "^(?=.*mitarbeit)(?=.*verwalt)"
+  ],
+  "municipal_employer_patterns": [
+    "^(?:Stadt|Stadtverwaltung|Gemeinde|Gemeindeverwaltung|Marktgemeinde|Landkreis|Landratsamt|Kreisverwaltung|Landeshauptstadt|Große Kreisstadt|Grosse Kreisstadt|Verwaltungsgemeinschaft|Gemeindeverwaltungsverband|Zweckverband|Verbandsgemeinde|Magistrat der Stadt)\\b",
+    "^[A-ZÄÖÜ][A-Za-zÄÖÜäöüß .-]+-Kreis\\b"
+  ],
+  "employer_allowlist": [],
+  "employer_deny_patterns": [
+    "^(?:Stadtwerke|Gemeindewerke|Kreisbau|Kommunalunternehmen)\\b"
+  ],
+  "allowed_besoldungsgruppen": [
+    "A8",
+    "A9"
+  ],
+  "service_bund_enabled": true,
+  "service_bund_location": "Geislingen an der Steige (Baden-Württemberg)",
+  "service_bund_opengeo_id": "16908",
+  "service_bund_queries": [
+    "Sachbearbeiter",
+    "Sachbearbeitung",
+    "Verwaltungsfachangestellte",
+    "Mitarbeiter Verwaltung",
+    "Leistungssachbearbeitung"
+  ],
+  "bite_sources": [
+    {
+      "name": "Direkt: Stadt Geislingen an der Steige",
+      "listing_url": "https://www.geislingen.de/de/buerger/rathaus-info/stadtverwaltung/stellenangebote",
+      "api_key": "627c21f4beee664731a5b97039d8418673b0a6a5",
+      "channel": 0,
+      "distance_km": 0
+    }
+  ],
+  "html_table_sources": [
+    {
+      "name": "Direkt: Stadt Ulm",
+      "listing_url": "https://bewerbung.ulm.de/index?focus=index_job_portal_title_link&scopes%5Bvacancy.custom_select_multi_1%5D%5B%5D=Verwaltung_Administration_Recht&table_sort=index_job_portal_title_link",
+      "employer": "Stadt Ulm",
+      "city": "Ulm",
+      "postcode": "89073",
+      "distance_km": 31
+    }
+  ],
+  "mein_check_in_sources": [
+    {
+      "name": "Direkt: Stadt Göppingen",
+      "listing_url": "https://www.mein-check-in.de/goeppingen/overview",
+      "employer": "Stadt Göppingen",
+      "city": "Göppingen",
+      "postcode": "73033",
+      "distance_km": 17
+    }
+  ],
+  "deduplicate_similar": true,
+  "cache_minutes": 30,
+  "request_timeout_seconds": 25,
+  "request_retries": 2,
+  "max_pages_per_query": 3,
+  "max_parallel_requests": 4,
+  "host": "127.0.0.1",
+  "port": 8787
+}

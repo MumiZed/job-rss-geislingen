@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+output/*.xml
+public/jobs.xml
+tools/cloudflared.exe
