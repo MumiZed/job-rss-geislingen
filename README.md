@@ -46,27 +46,19 @@ angehängt werden. Die Adresse funktioniert nur, solange das Tunnel-Fenster
 und der lokale Feed laufen. Für eine dauerhafte Feed-Adresse ist ein
 reguläres Hosting oder ein benannter Tunnel mit eigener Domain erforderlich.
 
-## Dauerhaft über GitHub Pages veröffentlichen
+## Dauerhafte öffentliche Feed-Adresse
 
-Die Veröffentlichung ist unter `.github/workflows/publish-feed.yml`
-vorbereitet. GitHub Actions erzeugt den Feed zweimal pro Stunde und stellt ihn
-über GitHub Pages bereit. Der eigene Computer muss dafür nicht laufen.
-
-1. Dieses Verzeichnis in ein GitHub-Repository hochladen.
-2. Im Repository unter **Settings → Pages** als Quelle **GitHub Actions**
-   auswählen, falls GitHub dies beim ersten Lauf noch nicht automatisch tut.
-3. Den Workflow **Job-RSS aktualisieren und veröffentlichen** einmal manuell
-   starten.
-
-Danach lautet die dauerhafte Adresse normalerweise:
+Der Feed ist über GitHub Pages veröffentlicht:
 
 ```text
-https://BENUTZERNAME.github.io/REPOSITORY/jobs.xml
+https://mumized.github.io/job-rss-geislingen/jobs.xml
 ```
 
-Für diesen einmaligen Veröffentlichungsschritt ist eine Anmeldung bei GitHub
-und ein Repository erforderlich. Zugangsdaten werden vom Projekt weder
-benötigt noch gespeichert.
+Das öffentliche Repository ist unter
+`https://github.com/MumiZed/job-rss-geislingen` erreichbar. Der Workflow
+`.github/workflows/publish-feed.yml` erzeugt den Feed zweimal pro Stunde neu
+und veröffentlicht ihn automatisch. Der eigene Computer muss dafür nicht
+laufen. Zugangsdaten werden vom Projekt weder benötigt noch gespeichert.
 
 Der öffentliche Tunnel kann gezielt beendet werden mit:
 
