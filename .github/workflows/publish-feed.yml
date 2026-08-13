@@ -16,11 +16,15 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: false
+  # Ein neuer Lauf loest einen festgefahrenen Pages-Lauf ab. Ohne diese
+  # Einstellung kann ein einzelner wartender Deployment-Job alle spaeteren
+  # Aktualisierungen dauerhaft blockieren.
+  cancel-in-progress: true
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
