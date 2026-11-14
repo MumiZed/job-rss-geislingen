@@ -23,6 +23,7 @@ from .config import (
     MeinCheckInSourceConfig,
 )
 from .models import Job
+from .ulm_tls import context_for_url
 
 
 BA_SEARCH_URL = "https://www.arbeitsagentur.de/jobsuche/suche"
@@ -179,8 +180,10 @@ def build_service_bund_rss_url(query: str, config: AppConfig) -> str:
 class BundesagenturSource:
     def __init__(self, config: AppConfig) -> None:
         self.config = config
+        self.errors: list[str] = []
 
     def fetch_jobs(self) -> list[Job]:
+        self.errors = []
         first_pages: dict[str, dict[str, Any]] = {}
         with ThreadPoolExecutor(
             max_workers=min(
@@ -193,7 +196,13 @@ class BundesagenturSource:
             }
             for future in as_completed(futures):
                 query = futures[future]
-                first_pages[query] = future.result()
+                try:
+                    first_pages[query] = future.result()
+                except SourceError as error:
+                    self.errors.append(str(error))
+
+        if not first_pages:
+            raise SourceError("Keine BA-Suchanfrage konnte geladen werden")
 
         page_tasks: list[tuple[str, int]] = []
         for query, result in first_pages.items():
@@ -215,7 +224,10 @@ class BundesagenturSource:
                     for query, page in page_tasks
                 }
                 for future in as_completed(futures):
-                    additional_pages.append(future.result())
+                    try:
+                        additional_pages.append(future.result())
+                    except SourceError as error:
+                        self.errors.append(str(error))
 
         raw_jobs: list[dict[str, Any]] = []
         for result in [*first_pages.values(), *additional_pages]:
@@ -236,8 +248,14 @@ class BundesagenturSource:
                 for job in jobs
             }
             for future in as_completed(futures):
-                detailed = future.result()
+                try:
+                    detailed = future.result()
+                except SourceError as error:
+                    self.errors.append(str(error))
+                    continue
                 detailed_by_reference[detailed.reference] = detailed
+        if not detailed_by_reference:
+            raise SourceError("Keine BA-Stellendetails konnten geladen werden")
         return [
             detailed_by_reference[job.reference]
             for job in jobs
@@ -360,9 +378,12 @@ def _format_radius(radius_km: float) -> str:
 class ServiceBundSource:
     def __init__(self, config: AppConfig) -> None:
         self.config = config
+        self.errors: list[str] = []
 
     def fetch_jobs(self) -> list[Job]:
+        self.errors = []
         items_by_url: dict[str, dict[str, str]] = {}
+        successful_searches = 0
         with ThreadPoolExecutor(
             max_workers=min(
                 self.config.max_parallel_requests,
@@ -374,11 +395,19 @@ class ServiceBundSource:
                 for query in self.config.service_bund_queries
             }
             for future in as_completed(futures):
-                for item in future.result():
+                try:
+                    items = future.result()
+                    successful_searches += 1
+                except SourceError as error:
+                    self.errors.append(f"Suche {futures[future]!r}: {error}")
+                    continue
+                for item in items:
                     url = _clean_url(item["link"])
                     if url and _title_matches(item["title"], self.config):
                         items_by_url[url] = {**item, "link": url}
 
+        if not successful_searches:
+            raise SourceError("Keine service.bund.de-Suchanfrage konnte geladen werden")
         if not items_by_url:
             return []
         jobs: list[Job] = []
@@ -392,8 +421,11 @@ class ServiceBundSource:
             for future in as_completed(futures):
                 try:
                     jobs.append(future.result())
-                except SourceError:
+                except SourceError as error:
+                    self.errors.append(f"Stellendetail {futures[future]}: {error}")
                     continue
+        if not jobs:
+            raise SourceError("Keine service.bund.de-Stellendetails konnten geladen werden")
         return jobs
 
     def _fetch_rss(self, query: str) -> list[dict[str, str]]:
@@ -718,7 +750,7 @@ def _request_text(
     last_error: Exception | None = None
     for attempt in range(1, config.request_retries + 1):
         try:
-            with urlopen(request, timeout=config.request_timeout_seconds) as response:
+            with urlopen(request, timeout=config.request_timeout_seconds, context=context_for_url(url)) as response:
                 charset = response.headers.get_content_charset() or "utf-8"
                 return response.read().decode(charset, errors="replace")
         except (HTTPError, URLError, TimeoutError) as error:

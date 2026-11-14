@@ -3,4 +3,5 @@ __pycache__/
 .pytest_cache/
 output/*.xml
 public/jobs.xml
+public/status.json
 tools/cloudflared.exe

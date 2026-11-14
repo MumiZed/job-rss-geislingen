@@ -3,7 +3,7 @@ name: Job-RSS aktualisieren und veröffentlichen
 on:
   workflow_dispatch:
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "11,41 * * * *"
   push:
     branches:
       - main
@@ -42,7 +42,7 @@ jobs:
         run: |
           repository_name="${GITHUB_REPOSITORY#*/}"
           feed_url="https://${GITHUB_REPOSITORY_OWNER}.github.io/${repository_name}/jobs.xml"
-          python server.py --once public/jobs.xml --self-url "${feed_url}"
+          python server.py --once public/jobs.xml --status-file public/status.json --self-url "${feed_url}"
 
       - name: GitHub Pages einrichten
         uses: actions/configure-pages@v5

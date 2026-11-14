@@ -1,7 +1,14 @@
 import json
 import unittest
+from dataclasses import replace
+from pathlib import Path
+from unittest.mock import patch
 
+from job_rss.config import AppConfig
+from job_rss.models import Job
 from job_rss.source import (
+    BundesagenturSource,
+    ServiceBundSource,
     SourceError,
     build_search_url,
     extract_application_deadline,
@@ -13,6 +20,109 @@ from job_rss.source import (
 
 
 class SourceTests(unittest.TestCase):
+    def test_service_bund_partial_failures_keep_successful_jobs(self) -> None:
+        config = replace(AppConfig.load(Path(__file__).parents[1] / "config.json"),
+                         service_bund_queries=("good", "bad"))
+        source = ServiceBundSource(config)
+        good = Job(reference="1", title="Sachbearbeitung", employer="Stadt Ulm",
+                   city="Ulm", postcode="89073", region="", distance_km=31,
+                   published_date="", updated_at="", external_url="",
+                   besoldungsgruppen=("A8",))
+
+        def get_rss(query: str) -> list[dict[str, str]]:
+            if query == "bad":
+                raise SourceError("Suche offline")
+            return [{"title": "Sachbearbeitung", "link": "https://example.org/1"},
+                    {"title": "Sachbearbeiter", "link": "https://example.org/2"}]
+
+        def get_detail(item: dict[str, str]) -> Job:
+            if item["link"].endswith("2"):
+                raise SourceError("Detail offline")
+            return good
+
+        with patch.object(source, "_fetch_rss", side_effect=get_rss), \
+             patch.object(source, "_fetch_detail", side_effect=get_detail):
+            result = source.fetch_jobs()
+
+        self.assertEqual([job.reference for job in result], ["1"])
+        self.assertEqual(len(source.errors), 2)
+        self.assertTrue(any("Suche 'bad'" in error for error in source.errors))
+        self.assertTrue(any("https://example.org/2" in error for error in source.errors))
+
+    def test_service_bund_all_searches_failing_is_not_successful_empty_result(self) -> None:
+        config = replace(AppConfig.load(Path(__file__).parents[1] / "config.json"),
+                         service_bund_queries=("one", "two"))
+        source = ServiceBundSource(config)
+        with patch.object(source, "_fetch_rss", side_effect=SourceError("offline")):
+            with self.assertRaisesRegex(SourceError, "Keine service.bund.de-Suchanfrage"):
+                source.fetch_jobs()
+
+    def test_service_bund_all_details_failing_is_not_successful_empty_result(self) -> None:
+        config = replace(AppConfig.load(Path(__file__).parents[1] / "config.json"),
+                         service_bund_queries=("one",))
+        source = ServiceBundSource(config)
+        items = [{"title": "Sachbearbeitung", "link": "https://example.org/1"}]
+        with patch.object(source, "_fetch_rss", return_value=items), \
+             patch.object(source, "_fetch_detail", side_effect=SourceError("offline")):
+            with self.assertRaisesRegex(SourceError, "Keine service.bund.de-Stellendetails"):
+                source.fetch_jobs()
+
+    def test_ba_detail_error_keeps_other_jobs_and_reports_failure(self) -> None:
+        config = AppConfig.load(Path(__file__).parents[1] / "config.json")
+        source = BundesagenturSource(config)
+        jobs = [
+            Job(reference=reference, title="Sachbearbeitung", employer="Stadt Ulm",
+                city="Ulm", postcode="89073", region="", distance_km=31,
+                published_date="", updated_at="", external_url="")
+            for reference in ("ok", "broken")
+        ]
+
+        def get_detail(job: Job) -> Job:
+            if job.reference == "broken":
+                raise SourceError("BA-Stellendetail konnte nicht geladen werden: broken")
+            return replace(job, besoldungsgruppen=("A9",))
+
+        with patch.object(source, "_fetch_job_detail", side_effect=get_detail):
+            result = source.fetch_job_details(jobs)
+
+        self.assertEqual([job.reference for job in result], ["ok"])
+        self.assertEqual(result[0].besoldungsgruppen, ("A9",))
+        self.assertEqual(source.errors, ["BA-Stellendetail konnte nicht geladen werden: broken"])
+
+    def test_ba_failed_search_does_not_discard_successful_search(self) -> None:
+        config = replace(AppConfig.load(Path(__file__).parents[1] / "config.json"),
+                         search_queries=("good", "bad"))
+        source = BundesagenturSource(config)
+
+        def get_page(query: str, page: int) -> dict:
+            if query == "bad":
+                raise SourceError("BA-Suche bad nicht erreichbar")
+            return {"ergebnisliste": [{"referenznummer": "ok", "stellenangebotsTitel": "Sachbearbeitung", "firma": "Stadt Ulm"}], "maxErgebnisse": 1, "size": 25}
+
+        with patch.object(source, "_fetch_page", side_effect=get_page):
+            result = source.fetch_jobs()
+
+        self.assertEqual([job.reference for job in result], ["ok"])
+        self.assertEqual(source.errors, ["BA-Suche bad nicht erreichbar"])
+
+    def test_ba_all_details_failing_is_not_successful_empty_result(self) -> None:
+        config = AppConfig.load(Path(__file__).parents[1] / "config.json")
+        source = BundesagenturSource(config)
+        job = Job(reference="broken", title="Sachbearbeitung", employer="Stadt Ulm",
+                  city="Ulm", postcode="89073", region="", distance_km=31,
+                  published_date="", updated_at="", external_url="")
+        with patch.object(source, "_fetch_job_detail", side_effect=SourceError("offline")):
+            with self.assertRaisesRegex(SourceError, "Keine BA-Stellendetails"):
+                source.fetch_job_details([job])
+
+    def test_ba_all_searches_failing_is_not_a_successful_empty_result(self) -> None:
+        config = replace(AppConfig.load(Path(__file__).parents[1] / "config.json"),
+                         search_queries=("one", "two"))
+        source = BundesagenturSource(config)
+        with patch.object(source, "_fetch_page", side_effect=SourceError("offline")):
+            with self.assertRaisesRegex(SourceError, "Keine BA-Suchanfrage"):
+                source.fetch_jobs()
+
     def test_extracts_embedded_ba_search_result(self) -> None:
         state = {"suchergebnis": {"ergebnisliste": [{"referenznummer": "abc"}]}}
         page = (

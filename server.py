@@ -106,6 +106,10 @@ def parse_args() -> argparse.Namespace:
         "--self-url",
         help="Öffentliche Feed-Adresse für den RSS-Selbstverweis",
     )
+    parser.add_argument(
+        "--status-file", type=Path,
+        help="Status und Quellenfehler als JSON-Datei speichern",
+    )
     return parser.parse_args()
 
 
@@ -119,6 +123,12 @@ def main() -> int:
         result = service.render(args.self_url or output_path.as_uri(), force=True)
         output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_bytes(result.content)
+        if args.status_file:
+            args.status_file.parent.mkdir(parents=True, exist_ok=True)
+            args.status_file.write_text(
+                json.dumps(service.status, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
         print(f"{result.job_count} Stellen in {output_path}")
         for source_error in service.source_errors:
             print(f"Warnung: {source_error}")

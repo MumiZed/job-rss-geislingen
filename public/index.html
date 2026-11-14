@@ -11,4 +11,19 @@ a{color:#075ea8}code{background:#eef2f5;padding:.15rem .35rem;border-radius:.25r
 <p>Stellen im Umkreis von 50 km um Geislingen an der Steige. Der Feed wird automatisch aktualisiert; abgelaufene Bewerbungsfristen werden entfernt.</p>
 <p><a href="jobs.xml">RSS-Feed öffnen</a></p>
 <p>Feed-Adresse für den RSS-Reader: <code>https://mumized.github.io/job-rss-geislingen/jobs.xml</code></p>
+<p id="status">Aktualisierungsstatus wird geladen …</p>
+<script>
+fetch('status.json', {cache: 'no-store'}).then(r => {
+  if (!r.ok) throw new Error('Status nicht erreichbar');
+  return r.json();
+}).then(status => {
+  const date = new Date(status.refreshed_at);
+  const hours = (Date.now() - date.getTime()) / 3600000;
+  const when = Number.isNaN(date.getTime()) ? 'unbekannt' : date.toLocaleString('de-DE', {timeZone: 'Europe/Berlin'});
+  let message = `Letzte Aktualisierung: ${when}. Gefundene Stellen: ${status.job_count}.`;
+  if (Number.isNaN(hours) || hours > 24 || hours < -1) message += ' Achtung: Der Feed ist möglicherweise nicht aktuell.';
+  if (!status.ok) message += ` Achtung: Nicht alle Quellen waren erreichbar (${status.source_errors.join('; ')}).`;
+  document.getElementById('status').textContent = message;
+}).catch(() => { document.getElementById('status').textContent = 'Der Aktualisierungsstatus ist derzeit nicht verfügbar.'; });
+</script>
 </html>

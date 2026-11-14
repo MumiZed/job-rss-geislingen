@@ -78,6 +78,11 @@ class FeedService:
                     successful_sources += 1
                 except Exception as error:
                     source_errors.append(f"Bundesagentur für Arbeit: {error}")
+                finally:
+                    source_errors.extend(
+                        f"Bundesagentur für Arbeit: {error}"
+                        for error in getattr(self.ba_source, "errors", [])
+                    )
 
                 for source_name, source in self.additional_sources:
                     try:
@@ -85,6 +90,11 @@ class FeedService:
                         successful_sources += 1
                     except Exception as error:
                         source_errors.append(f"{source_name}: {error}")
+                    finally:
+                        source_errors.extend(
+                            f"{source_name}: {error}"
+                            for error in getattr(source, "errors", [])
+                        )
 
                 if successful_sources == 0:
                     raise SourceError("Keine Stellenquelle war erreichbar")
@@ -117,7 +127,7 @@ class FeedService:
     def status(self) -> dict[str, object]:
         cached = self._cached
         return {
-            "ok": cached is not None and not self.last_error,
+            "ok": cached is not None and not self.last_error and not self.source_errors,
             "job_count": cached.job_count if cached else 0,
             "refreshed_at": cached.refreshed_at if cached else None,
             "last_error": self.last_error or None,

@@ -66,6 +66,13 @@ Der öffentliche Tunnel kann gezielt beendet werden mit:
 powershell -ExecutionPolicy Bypass -File .\Stop-Public-Job-RSS.ps1
 ```
 
+Der [Status auf der Startseite](https://mumized.github.io/job-rss-geislingen/)
+zeigt die letzte Aktualisierung und warnt, wenn einzelne Quellen nicht
+erreichbar waren oder der Feed länger als 24 Stunden nicht aktualisiert wurde.
+GitHub kann geplante Workflows bei 60 Tagen ohne Repository-Aktivität
+deaktivieren. Geplante Läufe können sich außerdem verzögern; die
+Aktualisierungszeiten sind daher nicht garantiert.
+
 ## Einmalige XML-Datei erzeugen
 
 ```powershell
