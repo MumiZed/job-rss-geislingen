@@ -73,6 +73,15 @@ GitHub kann geplante Workflows bei 60 Tagen ohne Repository-Aktivität
 deaktivieren. Geplante Läufe können sich außerdem verzögern; die
 Aktualisierungszeiten sind daher nicht garantiert.
 
+Der separate Workflow `monatlicher-status.yml` dokumentiert monatlich den
+öffentlichen Feed-Status im Repository und erzeugt dabei Repository-Aktivität.
+Er versucht die Prüfung zweimal monatlich. Damit soll die automatische
+Inaktivitätsabschaltung vermieden werden; GitHub garantiert jedoch nicht,
+dass diese Bot-Aktivität den Inaktivitätszähler in jedem Fall zurücksetzt.
+Bei Ausfällen des Zeitplans ist die Warnung auf der Startseite weiterhin
+maßgeblich. Für diesen Workflow wird ausschließlich das kurzlebige,
+repositorygebundene GitHub-Token mit Schreibzugriff auf Inhalte verwendet.
+
 ## Einmalige XML-Datei erzeugen
 
 ```powershell

@@ -1,0 +1,40 @@
+name: Monatliche Feed-Statusprüfung
+
+on:
+  schedule:
+    - cron: '17 4 1,15 * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/monatlicher-status.yml'
+      - 'tools/record_feed_status.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: monatlicher-feed-status
+  cancel-in-progress: false
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Feed-Status festhalten
+        run: python tools/record_feed_status.py
+      - name: Änderung speichern
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- monitoring/letzter-feed-status.json
+          if git diff --cached --quiet; then
+            echo 'Status wurde diesen Monat bereits festgehalten.'
+            exit 0
+          fi
+          git commit -m 'Dokumentiere monatlichen Feed-Status'
+          git push origin HEAD:main
