@@ -53,7 +53,13 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: public
+          name: github-pages-${{ github.run_attempt }}
+
+      - name: Veröffentlichung vorbereiten
+        run: sleep 15
 
       - name: Veröffentlichen
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
