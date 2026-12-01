@@ -1,10 +1,10 @@
 {
-  "pruefmonat_utc": "2026-11",
-  "geprueft_utc": "2026-11-14T12:47:02.396732+00:00",
+  "pruefmonat_utc": "2026-12",
+  "geprueft_utc": "2026-12-01T22:33:44.257717+00:00",
   "feed_status": {
     "ok": true,
     "job_count": 0,
-    "refreshed_at": "2026-11-14T12:44:32.836468+00:00",
+    "refreshed_at": "2026-12-01T07:18:29.333603+00:00",
     "last_error": null,
     "source_errors": [],
     "cache_minutes": 30
